@@ -12,4 +12,6 @@ public interface ProductRepository extends JpaRepository<Product, Long>
 {
 @Query("SELECT p FROM Product p WHERE p.price >= :minPrice ORDER BY p.price ASC")
 List<Product> findByMinimumPrice(@Param("minPrice") BigDecimal minPrice);
+
+List<Product> findByCategory_Name(String name);
 }

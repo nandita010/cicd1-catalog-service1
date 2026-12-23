@@ -1,5 +1,7 @@
+
 package com.example.catservice.controller;
 
+import com.example.catservice.CreateProductRequest;
 import com.example.catservice.model.Product;
 import com.example.catservice.service.ProductService;
 import org.springframework.http.HttpStatus;
@@ -25,8 +27,8 @@ public class ProductController {
 
     @PostMapping
     @ResponseStatus(HttpStatus.CREATED)
-    public Product create(@RequestBody Product product) {
-        return productService.create(product);
+    public Product create(@RequestBody CreateProductRequest request) {
+        return productService.createProduct(request);
     }
 
     @GetMapping("/{id}")
@@ -38,5 +40,11 @@ public class ProductController {
     public List<Product> getByMinimumPrice(
             @RequestParam("price") BigDecimal price) {
         return productService.getByMinimumPrice(price);
+    }
+
+    @GetMapping("/by-category")
+    public List<Product> getByCategoryName(
+            @RequestParam("name") String name) {
+        return productService.getByCategoryName(name);
     }
 }
