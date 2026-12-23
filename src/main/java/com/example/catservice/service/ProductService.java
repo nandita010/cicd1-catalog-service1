@@ -1,30 +1,47 @@
+
 package com.example.catservice.service;
 
+import com.example.catservice.CreateProductRequest;
+import com.example.catservice.model.Category;
 import com.example.catservice.model.Product;
+import com.example.catservice.repository.CategoryRepository;
 import com.example.catservice.repository.ProductRepository;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.web.server.ResponseStatusException;
 
 import java.math.BigDecimal;
-import java.util.ArrayList;
 import java.util.List;
 
 @Service
 public class ProductService {
 
     private final ProductRepository repository;
+    private final CategoryRepository categoryRepository;
 
-    public ProductService(ProductRepository productRepository) {
-        this.repository = productRepository;
+    public ProductService(ProductRepository repository,
+                          CategoryRepository categoryRepository) {
+        this.repository = repository;
+        this.categoryRepository = categoryRepository;
     }
 
-    public List<Product>  getAll() {
+    public List<Product> getAll() {
         return repository.findAll();
     }
 
-    public Product create(Product product) {
-        product.setId(null);
+    public Product createProduct(CreateProductRequest request) {
+
+        Category category = categoryRepository.findById(request.categoryId())
+                .orElseThrow(() -> new ResponseStatusException(
+                        HttpStatus.BAD_REQUEST,
+                        "Category not found"
+                ));
+
+        Product product = new Product();
+        product.setName(request.name());
+        product.setPrice(request.price());
+        product.setCategory(category);
+
         return repository.save(product);
     }
 
@@ -36,7 +53,11 @@ public class ProductService {
                 ));
     }
 
-    public  List<Product>getByMinimumPrice(BigDecimal minPrice) {
+    public List<Product> getByMinimumPrice(BigDecimal minPrice) {
         return repository.findByMinimumPrice(minPrice);
+    }
+
+    public List<Product> getByCategoryName(String name) {
+        return repository.findByCategory_Name(name);
     }
 }
